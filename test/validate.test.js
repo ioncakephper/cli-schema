@@ -21,3 +21,19 @@ cli:
   const result = validateYaml(badYaml, { isFile: false });
   expect(result.valid).toBe(false);
 });
+
+test('invalid YAML syntax returns a readable validation error', () => {
+  const result = validateYaml('cli: [unfinished', { isFile: false });
+  expect(result.valid).toBe(false);
+  expect(result.errors).toHaveLength(1);
+  expect(result.errors[0].keyword).toBe('yaml');
+  expect(result.errors[0].message).toBe(
+    'The provided file is not a valid YAML document. Please check its syntax.'
+  );
+});
+
+test('missing files still raise a file error', () => {
+  expect(() => validateYaml('./examples/does-not-exist.yml')).toThrow(
+    expect.objectContaining({ code: 'ENOENT' })
+  );
+});

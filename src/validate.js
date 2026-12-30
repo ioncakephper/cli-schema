@@ -22,9 +22,28 @@ const validate = ajv.compile(schema);
  */
 function validateYaml(input, options = { isFile: true }) {
   const { isFile } = options;
-  const data = isFile
-    ? yaml.load(fs.readFileSync(input, 'utf8'))
-    : yaml.load(input);
+  const source = isFile ? fs.readFileSync(input, 'utf8') : input;
+  let data;
+  try {
+    data = yaml.load(source);
+  } catch (error) {
+    if (!(error instanceof yaml.YAMLException)) {
+      throw error;
+    }
+    return {
+      valid: false,
+      errors: [
+        {
+          keyword: 'yaml',
+          instancePath: '',
+          schemaPath: '',
+          params: {},
+          message:
+            'The provided file is not a valid YAML document. Please check its syntax.',
+        },
+      ],
+    };
+  }
   const valid = validate(data);
   return { valid, errors: validate.errors || [] };
 }
