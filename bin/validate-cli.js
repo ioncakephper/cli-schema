@@ -85,7 +85,11 @@ program.action((filesToValidate, options) => {
       } else {
         console.error(`❌ ${originalPath} failed validation:`);
         result.errors.forEach((err) => {
-          console.error(`- ${err.instancePath || 'Schema'} ${err.message}`);
+          if (err.keyword === 'yaml') {
+            console.error(`- ${err.message}`);
+          } else {
+            console.error(`- ${err.instancePath || 'Schema'} ${err.message}`);
+          }
         });
         process.exit(1);
       }
